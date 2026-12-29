@@ -12,7 +12,26 @@ const groups = {
 export default function Dashboard() {
   const [metrics, setMetrics] = useState([]);
   const [loading, setLoading] = useState(true);
-  useEffect(() => { getDashboardMetrics().then(setMetrics).finally(() => setLoading(false)); }, []);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    let active = true;
+    getDashboardMetrics()
+      .then((rows) => {
+        if (!active) return;
+        setMetrics(Array.isArray(rows) ? rows : []);
+        setError('');
+      })
+      .catch(() => {
+        if (!active) return;
+        setError('Unable to load dashboard metrics right now. Please try again later.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
   const money = metrics.filter((m) => m.metric_group === 'Money');
   return (
     <div className="bg-paper pt-28 sm:pt-32">
@@ -25,6 +44,16 @@ export default function Dashboard() {
         </div>
       </section>
       <main className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+        {error && (
+          <div role="alert" className="mb-6 rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm font-semibold text-rose-700">
+            {error}
+          </div>
+        )}
+        {!loading && !error && metrics.length === 0 && (
+          <div role="status" className="mb-6 rounded-2xl border border-brand-100 bg-white px-5 py-4 text-sm font-semibold text-slate-600 card-shadow">
+            No dashboard metrics are available yet.
+          </div>
+        )}
         <div className="grid gap-6 lg:grid-cols-2">
           {Object.entries(groups).map(([group, config]) => { const Icon = config.icon; const rows = metrics.filter((m) => m.metric_group === group); return (
             <section key={group} className="rounded-[2rem] border border-brand-100 bg-white p-6 card-shadow sm:p-7">

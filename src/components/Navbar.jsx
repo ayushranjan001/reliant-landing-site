@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { ArrowUpRight, Menu, X, UserRound } from 'lucide-react';
+import { ArrowUpRight, Menu, X } from 'lucide-react';
 import logoUrl from '../../Media/favi.png';
 
 const links = [
   ['Home', '/'],
   ['About Us', '/about'],
   ['Courses', '/courses'],
+  ['Faculty', '/faculty'],
   ['Find a Tutor', '/find-tutor'],
   ['Teach with Us', '/find-students'],
   ['Testimonials', '/testimonials'],
