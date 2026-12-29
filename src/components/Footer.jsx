@@ -1,4 +1,4 @@
-import { ArrowUpRight, Mail, MapPin, Phone, Send } from 'lucide-react';
+import { ArrowUpRight, Mail, MapPin, Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import logoUrl from '../../Media/favi.png';
 
@@ -6,6 +6,7 @@ const quickLinks = [
   ['Home', '/'],
   ['About Us', '/about'],
   ['Courses', '/courses'],
+  ['Faculty', '/faculty'],
   ['Find a Tutor', '/find-tutor'],
   ['Teach with Us', '/find-students'],
   ['Testimonials', '/testimonials'],
@@ -68,14 +69,8 @@ export default function Footer() {
         </div>
 
         <div>
-          <h3 className="font-display text-sm font-bold">Stay in the loop</h3>
-          <p className="mt-4 text-sm leading-6 text-white/60">Newsletter signup is ready for backend integration.</p>
-          <div className="mt-4 flex rounded-2xl border border-white/10 bg-white/5 p-1.5">
-            <input aria-label="Email for newsletter" placeholder="Your email" className="min-w-0 flex-1 bg-transparent px-3 text-sm text-white outline-none placeholder:text-white/35" />
-            <button type="button" aria-label="Subscribe to newsletter" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent-500 text-brand-950">
-              <Send size={17} />
-            </button>
-          </div>
+          <h3 className="font-display text-sm font-bold">Get in touch</h3>
+          <p className="mt-4 text-sm leading-6 text-white/60">Reach out directly for home or online tuition enquiries in Patna.</p>
           <div className="mt-5 grid gap-3 text-sm text-white/65">
             <a href="tel:+917766911938" className="flex items-center gap-3 hover:text-white"><Phone size={16} /> +91 77669 11938</a>
             <a href={GMAIL_COMPOSE} target="_blank" rel="noreferrer" title="Open a new email to Reliant India" className="flex items-center gap-3 break-all hover:text-white"><Mail size={16} /> {EMAIL}</a>

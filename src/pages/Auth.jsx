@@ -29,7 +29,7 @@ export default function Auth() {
     try {
       if (mode === 'signup') {
         const data = await signUp({ ...form, role });
-        if (data.session) {
+        if (data?.access_token || data?.session?.access_token) {
           navigate(role === 'teacher' ? '/find-students' : '/dashboard');
         } else {
           setMessage('Account created. Check your email to confirm your account, then sign in.');

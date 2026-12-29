@@ -54,29 +54,38 @@ export default function FindTutor() {
   const [cities, setCities] = useState([]);
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
+    let active = true;
     Promise.all([
       getVerifiedTeachers(),
       getFilterCatalog('marketplace_cities'),
       getFilterCatalog('marketplace_courses'),
     ])
       .then(([teacherRows, cityRows, courseRows]) => {
+        if (!active) return;
         setTutors(
-          teacherRows.map((teacher) => ({
+          (Array.isArray(teacherRows) ? teacherRows : []).map((teacher) => ({
             ...teacher,
             students: teacher.students_taught || teacher.reviews || 0,
           })),
         );
-        setCities(cityRows);
-        setCourses(courseRows);
+        setCities(Array.isArray(cityRows) ? cityRows : []);
+        setCourses(Array.isArray(courseRows) ? courseRows : []);
+        setLoadError('');
       })
       .catch(() => {
+        if (!active) return;
         setTutors(fallbackTutors);
+        setLoadError('Live tutor listings are temporarily unavailable. You can still request a matched tutor in Patna through our contact form.');
       })
       .finally(() => {
-        setLoading(false);
+        if (active) setLoading(false);
       });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const updateFilter = (key, value) => {
@@ -310,6 +319,12 @@ export default function FindTutor() {
           </Link>
         </div>
 
+        {loadError && (
+          <div role="alert" className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm font-semibold text-amber-800">
+            {loadError}
+          </div>
+        )}
+
         <div className="mt-8 grid gap-5 md:grid-cols-2">
           {filteredTutors.map((tutor) => (
             <motion.article
@@ -397,18 +412,39 @@ export default function FindTutor() {
         </div>
 
         {!loading && filteredTutors.length === 0 && (
-          <div className="mt-8 rounded-3xl bg-white p-10 text-center">
+          <div className="mt-8 rounded-3xl bg-white p-10 text-center card-shadow">
             <ShieldCheck className="mx-auto text-brand-700" />
-            <h3 className="mt-3 font-display text-xl font-bold">
-              No teachers match.
+            <h3 className="mt-3 font-display text-xl font-bold text-brand-950">
+              {tutors.length === 0 ? 'No verified tutors listed online yet.' : 'No teachers match those filters.'}
             </h3>
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="mt-4 rounded-xl bg-brand-950 px-5 py-3 font-bold text-white"
-            >
-              Clear filters
-            </button>
+            <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-600">
+              {tutors.length === 0
+                ? 'Tell Reliant your class, subject and locality in Patna and we will match you with available faculty.'
+                : 'Try clearing your filters or contact us for help finding the right tutor.'}
+            </p>
+            <div className="mt-5 flex flex-wrap justify-center gap-3">
+              {tutors.length > 0 && (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="rounded-xl border border-brand-200 bg-paper px-5 py-3 text-sm font-bold text-brand-900"
+                >
+                  Clear filters
+                </button>
+              )}
+              <Link
+                to="/contact"
+                className="rounded-xl bg-accent-500 px-5 py-3 text-sm font-bold text-brand-950"
+              >
+                Request a tutor match
+              </Link>
+              <Link
+                to="/faculty"
+                className="rounded-xl bg-brand-950 px-5 py-3 text-sm font-bold text-white"
+              >
+                Meet faculty
+              </Link>
+            </div>
           </div>
         )}
       </section>
