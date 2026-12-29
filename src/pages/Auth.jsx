@@ -12,7 +12,10 @@ const roles = [
 export default function Auth() {
   const location = useLocation();
   const navigate = useNavigate();
-  const [mode, setMode] = useState(new URLSearchParams(location.search).get('mode') === 'signup' ? 'signup' : 'login');
+  const searchParams = new URLSearchParams(location.search);
+  const rawNext = searchParams.get('next') || '';
+  const safeNext = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '';
+  const [mode, setMode] = useState(searchParams.get('mode') === 'signup' ? 'signup' : 'login');
   const [role, setRole] = useState('parent');
   const [form, setForm] = useState({ fullName: '', email: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
@@ -30,13 +33,13 @@ export default function Auth() {
       if (mode === 'signup') {
         const data = await signUp({ ...form, role });
         if (data?.access_token || data?.session?.access_token) {
-          navigate(role === 'teacher' ? '/find-students' : '/dashboard');
+          navigate(safeNext || (role === 'teacher' ? '/find-students' : '/dashboard'));
         } else {
           setMessage('Account created. Check your email to confirm your account, then sign in.');
         }
       } else {
         await signIn(form);
-        navigate('/dashboard');
+        navigate(safeNext || '/dashboard');
       }
     } catch (err) {
       setError(err.message || 'Something went wrong. Please try again.');
