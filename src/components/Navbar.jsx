@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Link, NavLink, useLocation } from 'react-router-dom';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { ArrowUpRight, LogOut, Menu, X } from 'lucide-react';
 import logoUrl from '../../Media/favi.png';
+import { getAuthEventName, getStoredUser, signOut } from '../lib/auth';
 
 const links = [
   ['Home', '/'],
@@ -18,7 +19,9 @@ const links = [
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [user, setUser] = useState(() => getStoredUser());
   const location = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 18);
@@ -28,8 +31,25 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
+    const sync = () => setUser(getStoredUser());
+    const authEvent = getAuthEventName();
+    window.addEventListener(authEvent, sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener(authEvent, sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
+
+  useEffect(() => {
     setOpen(false);
   }, [location.pathname]);
+
+  const handleSignOut = async () => {
+    await signOut();
+    setOpen(false);
+    navigate('/');
+  };
 
   const navClass = ({ isActive }) =>
     `text-sm font-semibold transition hover:text-brand-700 ${isActive ? 'text-brand-700' : 'text-slate-600'}`;
@@ -62,13 +82,32 @@ export default function Navbar() {
           </nav>
 
           <div className="flex items-center gap-2">
-            <NavLink
-              to="/auth?mode=login"
-              end
-              className="hidden rounded-xl bg-accent-500 px-4 py-2.5 text-sm font-bold text-brand-950 shadow-md shadow-accent-500/20 transition hover:-translate-y-0.5 hover:bg-accent-400 sm:inline-flex"
-            >
-              Get Started
-            </NavLink>
+            {user ? (
+              <>
+                <NavLink
+                  to="/dashboard"
+                  end
+                  className="hidden rounded-xl border border-brand-200 bg-white px-4 py-2.5 text-sm font-bold text-brand-950 transition hover:bg-brand-50 sm:inline-flex"
+                >
+                  Dashboard
+                </NavLink>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="hidden items-center gap-1.5 rounded-xl bg-brand-950 px-3.5 py-2.5 text-sm font-bold text-white transition hover:bg-brand-800 sm:inline-flex"
+                >
+                  <LogOut size={15} /> Log out
+                </button>
+              </>
+            ) : (
+              <NavLink
+                to="/auth?mode=login"
+                end
+                className="hidden rounded-xl bg-accent-500 px-4 py-2.5 text-sm font-bold text-brand-950 shadow-md shadow-accent-500/20 transition hover:-translate-y-0.5 hover:bg-accent-400 sm:inline-flex"
+              >
+                Get Started
+              </NavLink>
+            )}
 
             <button
               type="button"
@@ -123,11 +162,25 @@ export default function Navbar() {
                 ))}
               </nav>
 
-              <div className="mt-auto">
+              <div className="mt-auto grid gap-2.5">
+                {user ? (
+                  <>
+                    <NavLink to="/dashboard" end onClick={closeMobileMenu} className="flex items-center justify-between rounded-2xl border border-brand-200 bg-white px-5 py-3.5 font-bold text-brand-950">
+                      Dashboard <ArrowUpRight size={18} />
+                    </NavLink>
+                    <button type="button" onClick={handleSignOut} className="flex items-center justify-center gap-2 rounded-2xl bg-brand-950 px-5 py-3.5 font-bold text-white">
+                      <LogOut size={17} /> Log out
+                    </button>
+                  </>
+                ) : (
+                  <NavLink to="/auth?mode=login" end onClick={closeMobileMenu} className="flex items-center justify-between rounded-2xl border border-brand-200 bg-white px-5 py-3.5 font-bold text-brand-950">
+                    Log in / Sign up <ArrowUpRight size={18} />
+                  </NavLink>
+                )}
                 <NavLink to="/contact" end onClick={closeMobileMenu} className="flex items-center justify-between rounded-2xl bg-accent-500 px-5 py-4 font-bold text-brand-950">
                   Book Free Demo Class <ArrowUpRight size={20} />
                 </NavLink>
-                <p className="mt-4 text-sm leading-6 text-slate-500">
+                <p className="mt-1 text-sm leading-6 text-slate-500">
                   One-to-one home tuition, flexible schedules and academic support.
                 </p>
               </div>

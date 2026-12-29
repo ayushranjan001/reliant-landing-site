@@ -7,6 +7,31 @@ const SUPABASE_KEY =
   'sb_publishable_B1IPZHcvph2xUs-x2TqrdQ_jAg5vTqM';
 
 const SESSION_KEY = 'reliant_auth_session';
+const AUTH_EVENT = 'reliant-auth-changed';
+
+function notifyAuthChanged() {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(AUTH_EVENT));
+  }
+}
+
+function saveSession(session) {
+  try {
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  } catch {
+    // Ignore storage quota/privacy-mode errors.
+  }
+  notifyAuthChanged();
+}
+
+function clearSession() {
+  try {
+    localStorage.removeItem(SESSION_KEY);
+  } catch {
+    // Ignore storage errors.
+  }
+  notifyAuthChanged();
+}
 
 async function authRequest(path, options = {}) {
   const response = await fetch(`${SUPABASE_URL}/auth/v1/${path}`, {
@@ -41,7 +66,9 @@ export async function signUp({ email, password, fullName, role }) {
   });
 
   if (session?.access_token) {
-    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    saveSession(session);
+  } else if (session?.session?.access_token) {
+    saveSession(session.session);
   }
 
   return session;
@@ -53,7 +80,7 @@ export async function signIn({ email, password }) {
     body: JSON.stringify({ email, password }),
   });
 
-  localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  saveSession(session);
   return session;
 }
 
@@ -70,10 +97,10 @@ export async function refreshSession() {
       body: JSON.stringify({ refresh_token: stored.refresh_token }),
     });
 
-    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    saveSession(session);
     return session;
   } catch {
-    localStorage.removeItem(SESSION_KEY);
+    clearSession();
     return null;
   }
 }
@@ -90,6 +117,10 @@ export function getStoredUser() {
   return getStoredSession()?.user || null;
 }
 
+export function getUserRole(user = getStoredUser()) {
+  return user?.user_metadata?.role || null;
+}
+
 export async function signOut() {
   const session = getStoredSession();
 
@@ -102,9 +133,9 @@ export async function signOut() {
     }).catch(() => {});
   }
 
-  localStorage.removeItem(SESSION_KEY);
+  clearSession();
 }
 
 export function getAuthEventName() {
-  return 'reliant-auth-changed';
+  return AUTH_EVENT;
 }
