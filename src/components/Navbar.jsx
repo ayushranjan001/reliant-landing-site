@@ -3,7 +3,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowUpRight, LogOut, Menu, X } from 'lucide-react';
 import logoUrl from '../../Media/favi.png';
-import { getAuthEventName, getStoredUser, signOut } from '../lib/auth';
+import { getHomePathForRole } from '../lib/auth';
+import { useAuth } from '../context/AuthContext';
 
 const links = [
   ['Home', '/'],
@@ -19,26 +20,17 @@ const links = [
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [user, setUser] = useState(() => getStoredUser());
+  const { user, role, signOut } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+
+  const portalPath = getHomePathForRole(role);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 18);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  useEffect(() => {
-    const sync = () => setUser(getStoredUser());
-    const authEvent = getAuthEventName();
-    window.addEventListener(authEvent, sync);
-    window.addEventListener('storage', sync);
-    return () => {
-      window.removeEventListener(authEvent, sync);
-      window.removeEventListener('storage', sync);
-    };
   }, []);
 
   useEffect(() => {
@@ -85,11 +77,11 @@ export default function Navbar() {
             {user ? (
               <>
                 <NavLink
-                  to="/dashboard"
+                  to={portalPath}
                   end
                   className="hidden rounded-xl border border-brand-200 bg-white px-4 py-2.5 text-sm font-bold text-brand-950 transition hover:bg-brand-50 sm:inline-flex"
                 >
-                  Dashboard
+                  Portal
                 </NavLink>
                 <button
                   type="button"
@@ -165,8 +157,8 @@ export default function Navbar() {
               <div className="mt-auto grid gap-2.5">
                 {user ? (
                   <>
-                    <NavLink to="/dashboard" end onClick={closeMobileMenu} className="flex items-center justify-between rounded-2xl border border-brand-200 bg-white px-5 py-3.5 font-bold text-brand-950">
-                      Dashboard <ArrowUpRight size={18} />
+                    <NavLink to={portalPath} end onClick={closeMobileMenu} className="flex items-center justify-between rounded-2xl border border-brand-200 bg-white px-5 py-3.5 font-bold text-brand-950">
+                      Open Portal <ArrowUpRight size={18} />
                     </NavLink>
                     <button type="button" onClick={handleSignOut} className="flex items-center justify-center gap-2 rounded-2xl bg-brand-950 px-5 py-3.5 font-bold text-white">
                       <LogOut size={17} /> Log out
